@@ -2,11 +2,8 @@ schema_version: 1
 
 context:
   name: pylegendmeta
-  version: "1.11.0"
-  # no-arch packages can't use selectors, so avoid
-  # 'osx and match(python, "<3.10")' selector on psycopg2-binary <=2.9.9
-  # by going to Python 3.10 even though source is 3.9+.
-  python_min: '3.10'
+  version: "1.12.0"
+  python_min: '3.11'
 
 package:
   name: ${{ name|lower }}
@@ -14,7 +11,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/pylegendmeta-${{ version }}.tar.gz
-  sha256: 62d39741b410fea87d5ff9652a7631ab9ec2f2cc553c5e8d01afa1aa13037b4d
+  sha256: 940d22ccb46d41c14366dc8a2fdd59d637cf2710cef62ab96a6ed59e62d670fe
 
 build:
   number: 0
@@ -22,16 +19,24 @@ build:
   script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   python:
     entry_points:
+      - plot-groupings = legendmeta.vis.cli:plot_groupings
+      - plot-statuses = legendmeta.vis.cli:plot_statuses
+      - validate-cal-groupings = legendmeta.police:validate_cal_groupings
+      - merge-cal-groupings = legendmeta.police:merge_cal_groupings
+      - merge-phy-groupings = legendmeta.police:merge_phy_groupings
+      - validate-dataflow-config = legendmeta.police:validate_dataflow_config
       - validate-legend-chmaps = legendmeta.police:validate_legend_channel_map
       - validate-legend-detdb = legendmeta.police:validate_legend_detector_db
+      - validate-phy-groupings = legendmeta.police:validate_phy_groupings
+      - validate-statuses = legendmeta.police:validate_statuses
       - validate-validity = legendmeta.police:validate_validity
 
 requirements:
   host:
     - python ${{ python_min }}.*
     - pip
-    - setuptools >=42.0.0
-    - setuptools-scm >=3.4
+    - setuptools >=77
+    - setuptools-scm >=7
   run:
     - python >=${{ python_min }}
     - packaging
@@ -39,22 +44,30 @@ requirements:
     - gitpython
     - pandas
     - pyyaml
-    - psycopg2-binary
+    - psycopg2-binary >2.9.0
     - sqlalchemy >=2
 tests:
   - python:
       imports:
         - legendmeta
       pip_check: true
-      python_version: ${{ python_min }}.*
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
   - requirements:
       run:
         - python ${{ python_min }}.*
         - pip
     script:
       - conda list
+      - validate-cal-groupings --help
+      - merge-cal-groupings --help
+      - merge-phy-groupings --help
+      - validate-dataflow-config --help
       - validate-legend-chmaps --help
       - validate-legend-detdb --help
+      - validate-phy-groupings --help
+      - validate-statuses --help
       - validate-validity --help
 
 about:
