@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: pylegendmeta
-  version: "1.12.0"
+  version: "1.13.0"
   python_min: '3.11'
 
 package:
@@ -11,7 +11,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/pylegendmeta-${{ version }}.tar.gz
-  sha256: 940d22ccb46d41c14366dc8a2fdd59d637cf2710cef62ab96a6ed59e62d670fe
+  sha256: 17b7c1b6801a0d6e219dbdd0f9be627c2d53f0bfc16ea05237b743616d5dcd34
 
 build:
   number: 0
